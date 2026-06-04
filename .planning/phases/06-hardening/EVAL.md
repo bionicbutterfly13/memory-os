@@ -10,4 +10,4 @@
 - Default-profile gateway restart (activates CE + OpenAI-extraction on default; manual-process restart is finicky).
 - qwen2.5:14b reflection (valid JSON); hindsight client timeout bump (cold-start).
 
-**Codex eval:** PENDING (docs consistency + dedup correctness).
+**Codex eval — VERDICT: PASS** (all 4 confirmed): docs flip OpenAI/3072 default with OpenRouter/4096 as labeled alternative (no stray 4096-as-default; gpt-4o-mini documented); dedup adds QDRANT_API_KEY + api-key header, py_compile OK, worker uses `build:` so rebuild is correctly required; scope clean (only the 3 intended files, no secrets); no regression (upsert fallback logic unchanged).
