@@ -20,3 +20,6 @@ docker/redis_data/
 # OS
 .DS_Store
 Thumbs.db
+.serena/
+.claude/
+scripts/install-memory-os-profile.sh
