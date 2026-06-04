@@ -10,7 +10,9 @@ import httpx
 
 logger = logging.getLogger("cognitive-worker.embedding")
 
+EMBEDDING_PROVIDER = os.environ.get("EMBEDDING_PROVIDER", "").strip().lower()
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 EMBEDDING_DIMS = int(os.environ.get("EMBEDDING_DIMS", "4096"))
 EMBEDDING_API_BASE = os.environ.get(
     "EMBEDDING_API_BASE", "https://openrouter.ai/api/v1"
@@ -20,19 +22,36 @@ EMBEDDING_MODEL = os.environ.get(
 )
 
 
+def build_embedding_headers() -> dict[str, str]:
+    """Build provider-specific headers for an OpenAI-compatible embeddings API."""
+    headers = {"Content-Type": "application/json"}
+    provider = EMBEDDING_PROVIDER
+    if not provider:
+        if "openrouter" in EMBEDDING_API_BASE.lower():
+            provider = "openrouter"
+        elif "api.openai.com" in EMBEDDING_API_BASE.lower():
+            provider = "openai"
+
+    if provider == "openrouter" or "openrouter" in EMBEDDING_API_BASE.lower():
+        if not OPENROUTER_API_KEY:
+            raise RuntimeError("OPENROUTER_API_KEY is required for OpenRouter embeddings")
+        headers["Authorization"] = f"Bearer {OPENROUTER_API_KEY}"
+        headers["HTTP-Referer"] = "https://localhost"
+        headers["X-Title"] = "Cognitive-Agent-MaaS"
+    elif provider == "openai" or "api.openai.com" in EMBEDDING_API_BASE.lower():
+        if not OPENAI_API_KEY:
+            raise RuntimeError("OPENAI_API_KEY is required for OpenAI embeddings")
+        headers["Authorization"] = f"Bearer {OPENAI_API_KEY}"
+
+    return headers
+
+
 async def get_embedding(text: str) -> list[float]:
     """
     Generates embedding via the configured backend.
     Validates that the returned dimensions match EMBEDDING_DIMS.
     """
-    headers = {"Content-Type": "application/json"}
-
-    if "openrouter" in EMBEDDING_API_BASE.lower():
-        if not OPENROUTER_API_KEY:
-            raise RuntimeError("OPENROUTER_API_KEY is required for OpenRouter")
-        headers["Authorization"] = f"Bearer {OPENROUTER_API_KEY}"
-        headers["HTTP-Referer"] = "https://localhost"
-        headers["X-Title"] = "Cognitive-Agent-MaaS"
+    headers = build_embedding_headers()
 
     payload = {
         "model": EMBEDDING_MODEL,

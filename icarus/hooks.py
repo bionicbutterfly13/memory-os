@@ -6,6 +6,7 @@ import os
 import re
 import urllib.request
 import urllib.error
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -203,8 +204,12 @@ def _search_qdrant(query, top_k=2, threshold=0.72):
     Returns empty list on any failure (fail-open).
     """
     try:
-        # context_enhancer looks for OPENROUTER_API_KEY (singular);
-        # inject our resolved key into environ for compatibility
+        memory_os_repo = os.environ.get("MEMORY_OS_REPO", "/Volumes/Asylum/repos/memory-os")
+        if memory_os_repo and memory_os_repo not in sys.path:
+            sys.path.insert(0, memory_os_repo)
+
+        # context_enhancer looks for OPENROUTER_API_KEY (singular) when using
+        # OpenRouter embeddings; inject our resolved key for compatibility.
         if _OPENROUTER_KEY and not os.environ.get("OPENROUTER_API_KEY"):
             os.environ["OPENROUTER_API_KEY"] = _OPENROUTER_KEY
 
