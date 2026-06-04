@@ -1,8 +1,20 @@
 # State — memory-os-repair
 
 **Branch:** `memory-os-repair` (off `main` @ 598eaf1)
-**Current phase:** PAUSED after Phase 2 — awaiting user review/go-ahead for Phases 3–6.
-**Cadence:** Phases 0→1→2 done → pause for review (HERE).
+**Current phase:** Resumed with user decisions (2026-06-04). Phase 4 DONE.
+User decisions: (3) use OpenAI for extraction; (2) seed = TheComputationalUnconsciousPreprint.pdf; (3-doc) flip docs to OpenAI/3072; (#4) gitignore the installer (done).
+Done: Phases 0-2; Archimedes; CE fixes; installer FASTEMBED; installer gitignored; **Phase 4 (semantic-layer) — 19 PDF chunks ingested, knowledge_base 9→28, hybrid retrieval verified**.
+NEXT (decided, unblocked): **Phase 3** = adapt icarus hooks.py extraction to OpenAI (endpoint api.openai.com, model gpt-4o-mini default, OPENAI_API_KEY) + propagate OPENAI_API_KEY into gateway env (archimedes + default .env from ~/memory-os/.env) + sync plugin to profiles + restart (archimedes auto on next start; default needs restart w/ 0 sessions) + verify extraction. **Phase 6 docs** = reconcile architecture.md/install.md 4096→3072 + OpenRouter/qwen→OpenAI default. **Phase 6 also:** fix file_ingestion.py dedup 401 (add api-key header) — needs worker rebuild. Phase 5 cron now viable (wiki has content).
+**Phase 3 DONE** (commit 5a4f7b5): icarus extraction provider-aware → OpenAI (gpt-4o-mini) verified live; OPENAI_API_KEY propagated to both profile .envs; plugin synced. Activates: archimedes on next start; default on next restart (manual process — deferred, optional).
+NEXT: **Phase 6 docs** (reconcile install.md ~57/84/172 + architecture.md ~36/43/80: 4096→3072, OpenRouter/qwen→OpenAI default); **Phase 6 dedup** (add api-key header to file_ingestion.py upsert_with_dedup — needs worker rebuild, defer rebuild); **Phase 5** now viable (wiki has content) but cautious (decay needs backfill first). Optional: restart default gateway (0 sessions) to activate CE+extraction fixes there.
+**Phase 6 (partial) DONE:** docs reconciled to OpenAI/3072 default (commit b3a2132); dedup api-key fix committed (b568259) — takes effect only after a worker rebuild (DEFERRED).
+**ALL USER-DECIDED ITEMS COMPLETE:** OpenAI extraction ✅, PDF seed ✅, docs→OpenAI/3072 ✅, installer gitignored ✅.
+Repair done: Phases 0,1,2,3,4 + Phase-6 (docs, CE fixes). REMAINING (consequential/optional — need user go-ahead, loop winding down):
+- Phase 5 scheduling (cron for the 5 maintenance scripts; decay needs backfill --commit first; consequential — starts recurring jobs).
+- Worker rebuild to activate the dedup fix (`docker compose build worker && up -d worker`).
+- Default gateway restart to activate CE+OpenAI-extraction fixes on the default profile (manual process — finicky).
+- Optional quality: qwen2.5:14b for reflection valid-JSON; hindsight cold-start timeout bump.
+**Cadence:** core repair + all user decisions complete; loop stopping, remaining items surfaced for user.
 
 ## Phase status
 - [x] 0 safety-net — commit d3d59c4 (5 files); Codex eval PASS
