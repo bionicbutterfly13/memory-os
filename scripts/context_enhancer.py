@@ -633,7 +633,7 @@ def search_with_fallback(
 
     # Nothing worked
     fallback_latency_ms = (time.perf_counter() - t0) * 1000
-    print("[CE-FALLBACK] All fallback levels exhausted.", file=sys.stderr)
+    print("[CE] No relevant context found in any memory layer (stores empty or no match) — proceeding without injection.", file=sys.stderr)
     return [], "none", qdrant_latency_ms, fallback_latency_ms
 
 
