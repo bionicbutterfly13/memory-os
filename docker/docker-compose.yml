@@ -68,6 +68,12 @@ services:
       ARQ_MAX_JOBS: "10"
       ARQ_KEEP_RESULT: "3600"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Reflection LLM (services/llm.py). Default to a LOCAL Ollama model — NEVER the
+      # llm.py cloud default 'deepseek-v4-flash:cloud', which 403s ("requires a subscription").
+      # host.docker.internal:11434 is reachable from the container (verified: /api/tags 200).
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:latest}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
     volumes:
       - ${WIKI_PATH:-./wiki}:/wiki:ro
       - ${HERMES_HOME:-~/.hermes}:/hermes:rw
