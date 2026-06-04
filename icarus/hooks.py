@@ -19,6 +19,8 @@ _OPENROUTER_KEY = (
     or os.environ.get("OPENROUTER_API_KEY", "")
 )
 _EXTRACTION_MODEL = os.environ.get("ICARUS_EXTRACTION_MODEL", "deepseek/deepseek-v4-flash")
+_OPENAI_KEY = os.environ.get("OPENAI_API_KEY", "")
+_EXTRACTION_OPENAI_MODEL = os.environ.get("ICARUS_EXTRACTION_OPENAI_MODEL", "gpt-4o-mini")
 _EXTRACTION_MAX_TOKENS = int(os.environ.get("ICARUS_EXTRACTION_MAX_TOKENS", "1024"))
 
 logger = logging.getLogger(__name__)
@@ -674,8 +676,20 @@ def _llm_extract_entries(transcript):
     Returns list of dicts: {type, summary, content, training_value}
     Returns empty list on failure or if nothing worth preserving.
     """
-    if not _OPENROUTER_KEY:
-        logger.warning("icarus: no OpenRouter key — skipping LLM extraction")
+    # Provider selection: prefer OpenRouter if keyed, else OpenAI (identical chat/completions
+    # API), else skip and fall back to legacy truncation.
+    if _OPENROUTER_KEY:
+        _extract_url = "https://openrouter.ai/api/v1/chat/completions"
+        _extract_key = _OPENROUTER_KEY
+        _extract_model = _EXTRACTION_MODEL
+        _extract_headers = {"HTTP-Referer": "https://hermes-agent.local", "X-Title": "Icarus Session Extraction"}
+    elif _OPENAI_KEY:
+        _extract_url = "https://api.openai.com/v1/chat/completions"
+        _extract_key = _OPENAI_KEY
+        _extract_model = _EXTRACTION_OPENAI_MODEL
+        _extract_headers = {}
+    else:
+        logger.warning("icarus: no OpenRouter/OpenAI key — skipping LLM extraction")
         return []
 
     prompt = (
@@ -699,7 +713,7 @@ def _llm_extract_entries(transcript):
     )
 
     payload = json.dumps({
-        "model": _EXTRACTION_MODEL,
+        "model": _extract_model,
         "messages": [
             {"role": "system", "content": prompt},
             {"role": "user", "content": transcript[:8000]}
@@ -710,13 +724,12 @@ def _llm_extract_entries(transcript):
 
     try:
         req = urllib.request.Request(
-            "https://openrouter.ai/api/v1/chat/completions",
+            _extract_url,
             data=payload,
             headers={
-                "Authorization": f"Bearer {_OPENROUTER_KEY}",
+                "Authorization": f"Bearer {_extract_key}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": "https://hermes-agent.local",
-                "X-Title": "Icarus Session Extraction"
+                **_extract_headers,
             }
         )
         resp = urllib.request.urlopen(req, timeout=45)
