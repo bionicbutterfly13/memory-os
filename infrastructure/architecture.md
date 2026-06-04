@@ -33,14 +33,14 @@ services:
     environment:
       - QDRANT_URL=http://qdrant:6333
       - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
-      - EMBEDDING_DIMS=${EMBEDDING_DIMS:-4096}
+      - EMBEDDING_DIMS=${EMBEDDING_DIMS:-3072}
       - COLLECTION_NAME=${COLLECTION_NAME:-knowledge_base}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
     restart: unless-stopped
 ```
 
 **Key configuration:**
-- `EMBEDDING_DIMS=4096` — must match Qdrant collection schema
+- `EMBEDDING_DIMS=3072` (OpenAI text-embedding-3-large; 4096 for OpenRouter qwen3-embedding-8b) — must match Qdrant collection schema
 - `COLLECTION_NAME=knowledge_base` — target collection for all wiki ingestion
 - Redis password required — set in `.env`, used by both Redis container and worker
 
@@ -68,7 +68,8 @@ services:
 | Variable | Purpose | Example |
 |----------|---------|---------|
 | `FABRIC_DIR` | Where Icarus writes fabric entries | `/home/your-user/vault/fabric` |
-| `OPENROUTER_API_KEY` | Embedding + LLM extraction | `sk-or-...` |
+| `OPENAI_API_KEY` | Embedding + LLM extraction (default backend) | `sk-proj-...` |
+| `OPENROUTER_API_KEY` | Alternative embedding/extraction backend | `sk-or-...` |
 | `REDIS_PASSWORD` | Redis authentication | (generated) |
 
 ### Strongly recommended
@@ -76,8 +77,8 @@ services:
 | Variable | Default | Recommended | Why |
 |----------|---------|-------------|-----|
 | `ICARUS_EXTRACTION_MAX_TOKENS` | 1024 | **4096** | 1024 causes fabric truncation |
-| `ICARUS_EXTRACTION_MODEL` | deepseek-v4-flash | same | Any OpenRouter chat model works |
-| `EMBEDDING_DIMS` | varies | **4096** | Must match Qdrant collection schema |
+| `ICARUS_EXTRACTION_MODEL` | deepseek-v4-flash | same | OpenRouter chat model; for OpenAI set `ICARUS_EXTRACTION_OPENAI_MODEL` (default `gpt-4o-mini`) |
+| `EMBEDDING_DIMS` | varies | **3072** | OpenAI text-embedding-3-large (4096 for OpenRouter qwen); must match collection |
 
 ### Optional
 

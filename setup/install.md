@@ -51,10 +51,14 @@ cd ~/memory-os
 
 # Create .env with required variables
 cat > .env << EOF
-# Required only for OpenRouter embedding backend; safe to leave empty for local providers
-OPENROUTER_API_KEY=sk-or-...
+# Embedding backend — default: OpenAI text-embedding-3-large (3072 dims).
+# Alternative: OpenRouter qwen3-embedding-8b (4096 dims) — set EMBEDDING_PROVIDER=openrouter,
+# OPENROUTER_API_KEY=sk-or-..., EMBEDDING_MODEL=qwen/qwen3-embedding-8b, EMBEDDING_DIMS=4096.
+OPENAI_API_KEY=sk-proj-...
+EMBEDDING_PROVIDER=openai
+EMBEDDING_MODEL=text-embedding-3-large
 REDIS_PASSWORD=$(openssl rand -hex 16)
-EMBEDDING_DIMS=4096
+EMBEDDING_DIMS=3072
 COLLECTION_NAME=knowledge_base
 EOF
 
@@ -75,17 +79,24 @@ Add to your Hermes profile `.env` (e.g. `~/.hermes/.env`):
 # Required
 FABRIC_DIR=/home/your-user/vault/fabric
 
-# Required only when using OpenRouter as embedding backend
-OPENROUTER_API_KEY=sk-or-...
+# Embedding + LLM-extraction key — OpenAI by default (used for both embeddings and
+# Icarus session extraction). For OpenRouter instead, set OPENROUTER_API_KEY=sk-or-...
+OPENAI_API_KEY=sk-proj-...
 
 # Strongly recommended
 ICARUS_EXTRACTION_MAX_TOKENS=4096
+# Icarus LLM extraction: with an OpenAI key it uses ICARUS_EXTRACTION_OPENAI_MODEL
+# (default gpt-4o-mini). With an OpenRouter key it uses ICARUS_EXTRACTION_MODEL.
+ICARUS_EXTRACTION_OPENAI_MODEL=gpt-4o-mini
 ICARUS_EXTRACTION_MODEL=deepseek/deepseek-v4-flash
-EMBEDDING_DIMS=4096
+EMBEDDING_DIMS=3072
 
-# Optional — Embedding backend (defaults to OpenRouter)
-# EMBEDDING_API_BASE=https://openrouter.ai/api/v1
-# EMBEDDING_MODEL=qwen/qwen3-embedding-8b
+# Embedding backend — default: OpenAI text-embedding-3-large (3072d)
+EMBEDDING_PROVIDER=openai
+EMBEDDING_API_BASE=https://api.openai.com/v1
+EMBEDDING_MODEL=text-embedding-3-large
+# Alternative — OpenRouter (4096d): EMBEDDING_PROVIDER=openrouter,
+# EMBEDDING_API_BASE=https://openrouter.ai/api/v1, EMBEDDING_MODEL=qwen/qwen3-embedding-8b, EMBEDDING_DIMS=4096
 
 # Optional
 ICARUS_OBSIDIAN=1
@@ -169,7 +180,7 @@ fact_store(action='probe', entity='test')
 ## Troubleshooting
 
 ### Qdrant collection shows 0 points
-Check: `EMBEDDING_DIMS=4096` matches collection schema. Mismatch → vectors rejected silently.
+Check: `EMBEDDING_DIMS` (3072 for OpenAI text-embedding-3-large; 4096 for OpenRouter qwen3-embedding-8b) matches the Qdrant collection's vector size. Mismatch → vectors rejected silently.
 
 ### Fabric entries are truncated
 Check: `ICARUS_EXTRACTION_MAX_TOKENS=4096` in `.env` AND gateway was restarted after setting it.
