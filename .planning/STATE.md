@@ -15,4 +15,8 @@
 - [ ] 6 hardening
 
 ## Resume hint
-PAUSED per cadence after both criticals. To resume: run Phase 3 (capture-fidelity: propagate OpenROUTER key into gateway env so icarus LLM extraction runs), then 4 (semantic-layer), 5 (scheduling), 6 (hardening — incl. qwen2.5:14b reflection upgrade, hindsight cold-start timeout, repo hygiene). Each phase: implement → verify → Codex eval → commit.
+Interleaved work (driven by the user's Archimedes task, 2026-06-04): context-injection repaired out-of-order — fastembed wired via FASTEMBED_VENV→anaconda (commit), lineage table self-heals (commit), "exhausted" message calmed (commit). These were repair context-injection/Phase-6 items.
+
+**Phase 3 (capture-fidelity) is BLOCKED:** there is NO OpenRouter key anywhere (`OPENROUTER_API_KEY` empty in ~/memory-os/.env, absent elsewhere). Only `OPENAI_API_KEY` exists. So "reuse the OpenRouter key" is impossible. icarus extraction (hooks.py) is OpenRouter-specific → needs a user decision: (a) provide an OpenRouter key, (b) adapt hooks.py extraction to use the existing OpenAI key (code change), or (c) accept legacy truncation. DEFER Phase 3 pending this.
+
+Next repair step = **Phase 4 (semantic-layer)**: seed wiki + bulk ingest so Qdrant has real content (also makes the "no relevant context" message go away). Then 5 (scheduling), 6 (hardening: qwen2.5:14b reflection, hindsight cold-start, repo hygiene, FASTEMBED in installer + default lineage on restart). Each phase: implement → verify → Codex eval → commit.
