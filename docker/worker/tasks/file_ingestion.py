@@ -21,6 +21,7 @@ logger = logging.getLogger("cognitive-worker.file_ingest")
 COLLECTION_NAME = os.environ.get("COLLECTION_NAME", "knowledge_base")
 QDRANT_HOST = os.environ.get("QDRANT_HOST", "qdrant-maas")
 QDRANT_PORT = int(os.environ.get("QDRANT_PORT", "6333"))
+QDRANT_API_KEY = os.environ.get("QDRANT_API_KEY", "")
 WIKI_PATH = os.environ.get("WIKI_PATH", "/wiki")
 MAX_TEXT_LEN = 8000
 
@@ -75,6 +76,7 @@ async def upsert_with_dedup(
         async with httpx.AsyncClient(timeout=30) as http:
             resp = await http.post(
                 f"http://{QDRANT_HOST}:{QDRANT_PORT}/collections/{collection}/points/search",
+                headers={"api-key": QDRANT_API_KEY} if QDRANT_API_KEY else None,
                 json={
                     "vector": {"name": "dense", "vector": dense_vector},
                     "limit": 10,
