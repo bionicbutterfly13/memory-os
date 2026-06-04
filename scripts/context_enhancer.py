@@ -96,6 +96,29 @@ TELEMETRY_MAX_BYTES = 10 * 1024 * 1024  # 10MB rotation
 
 # ─── Lineage Registration ───────────────────────────────────────────────────
 
+def _ensure_lineage_table(conn) -> None:
+    """Create the lineage table if missing. Schema mirrors register_lineage()'s INSERT.
+
+    The lineage table has no migration owner, so both the writer (register_lineage)
+    and the SQLite fallback reader (sqlite_keyword_search) ensure it exists before
+    use. Fixes the 'no such table: lineage' fallback error on fresh/un-migrated
+    state.db files (e.g. newly created profiles).
+    """
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS lineage (
+            lineage_id TEXT PRIMARY KEY,
+            session_id TEXT,
+            query TEXT,
+            retrieved_chunk_ids TEXT,
+            generation_model TEXT,
+            generation_context_hash TEXT,
+            created_at TEXT
+        )
+        """
+    )
+
+
 def register_lineage(
     session_id: str,
     query: str,
@@ -110,6 +133,7 @@ def register_lineage(
     lineage_id = str(uuid.uuid4())
     try:
         with sqlite3.connect(LINEAGE_DB) as conn:
+            _ensure_lineage_table(conn)
             conn.execute(
                 """
                 INSERT INTO lineage (lineage_id, session_id, query, retrieved_chunk_ids,
@@ -428,6 +452,7 @@ def sqlite_keyword_search(
         with sqlite3.connect(LINEAGE_DB) as conn:
             conn.row_factory = sqlite3.Row
             c = conn.cursor()
+            _ensure_lineage_table(conn)
 
             results = []
             # Search in lineage.query
