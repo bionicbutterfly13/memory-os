@@ -86,8 +86,8 @@ OPENAI_API_KEY=sk-proj-...
 # Strongly recommended
 ICARUS_EXTRACTION_MAX_TOKENS=4096
 # Icarus LLM extraction: with an OpenAI key it uses ICARUS_EXTRACTION_OPENAI_MODEL
-# (default gpt-4o-mini). With an OpenRouter key it uses ICARUS_EXTRACTION_MODEL.
-ICARUS_EXTRACTION_OPENAI_MODEL=gpt-4o-mini
+# (default gpt-5-nano). With an OpenRouter key it uses ICARUS_EXTRACTION_MODEL.
+ICARUS_EXTRACTION_OPENAI_MODEL=gpt-5-nano
 ICARUS_EXTRACTION_MODEL=deepseek/deepseek-v4-flash
 EMBEDDING_DIMS=3072
 

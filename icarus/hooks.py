@@ -20,7 +20,7 @@ _OPENROUTER_KEY = (
 )
 _EXTRACTION_MODEL = os.environ.get("ICARUS_EXTRACTION_MODEL", "deepseek/deepseek-v4-flash")
 _OPENAI_KEY = os.environ.get("OPENAI_API_KEY", "")
-_EXTRACTION_OPENAI_MODEL = os.environ.get("ICARUS_EXTRACTION_OPENAI_MODEL", "gpt-4o-mini")
+_EXTRACTION_OPENAI_MODEL = os.environ.get("ICARUS_EXTRACTION_OPENAI_MODEL", "gpt-5-nano")
 _EXTRACTION_MAX_TOKENS = int(os.environ.get("ICARUS_EXTRACTION_MAX_TOKENS", "1024"))
 
 logger = logging.getLogger(__name__)
@@ -712,14 +712,21 @@ def _llm_extract_entries(transcript):
         '[{"type": "decision", "summary": "...", "content": "...", "training_value": "high"}, ...]'
     )
 
+    # GPT-5 models reject max_tokens/temperature and are reasoning models — use
+    # max_completion_tokens + reasoning_effort=minimal so the budget goes to output,
+    # not internal reasoning (otherwise the response comes back empty).
+    if _extract_model.startswith("gpt-5"):
+        _gen_params = {"max_completion_tokens": _EXTRACTION_MAX_TOKENS, "reasoning_effort": "minimal"}
+    else:
+        _gen_params = {"max_tokens": _EXTRACTION_MAX_TOKENS, "temperature": 0.2}
+
     payload = json.dumps({
         "model": _extract_model,
         "messages": [
             {"role": "system", "content": prompt},
             {"role": "user", "content": transcript[:8000]}
         ],
-        "max_tokens": _EXTRACTION_MAX_TOKENS,
-        "temperature": 0.2
+        **_gen_params,
     }).encode("utf-8")
 
     try:

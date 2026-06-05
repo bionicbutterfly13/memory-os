@@ -77,7 +77,7 @@ services:
 | Variable | Default | Recommended | Why |
 |----------|---------|-------------|-----|
 | `ICARUS_EXTRACTION_MAX_TOKENS` | 1024 | **4096** | 1024 causes fabric truncation |
-| `ICARUS_EXTRACTION_MODEL` | deepseek-v4-flash | same | OpenRouter chat model; for OpenAI set `ICARUS_EXTRACTION_OPENAI_MODEL` (default `gpt-4o-mini`) |
+| `ICARUS_EXTRACTION_MODEL` | deepseek-v4-flash | same | OpenRouter chat model; for OpenAI set `ICARUS_EXTRACTION_OPENAI_MODEL` (default `gpt-5-nano`, reasoning_effort=minimal) |
 | `EMBEDDING_DIMS` | varies | **3072** | OpenAI text-embedding-3-large (4096 for OpenRouter qwen); must match collection |
 
 ### Optional
